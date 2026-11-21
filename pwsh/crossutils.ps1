@@ -69,7 +69,9 @@ function global:fexp {
 		[alias("q")]
 		[switch]$quick = $false,
 		[alias("t")]
-		[switch]$terminal = $false
+		[switch]$terminal = $false,
+		[alias("s")]
+		[switch]$serve = $false
 	)
 	if ($target -eq ".") {
 		if ($quick) {
@@ -87,6 +89,26 @@ function global:fexp {
 
 	$target = $ExecutionContext.InvokeCommand.ExpandString($target)
 	$path = Resolve-Path $target
+
+	if ($serve -or $terminal) {
+		if ([System.IO.File]::Exists($path)) {
+			$path = Split-Path $path -Parent
+		}
+
+		if ($terminal) {
+			Set-Location $path
+			return
+		}
+
+		if (Get-Command caddy -ErrorAction Ignore) {
+			caddy file-server --listen :8000 --root $path --browse
+		}
+		else {
+			py -m http.server -d $path
+		}
+		return
+	}
+
 	$exe = ""
 	if ($IsWindows) {
 		$exe = "explorer.exe"
@@ -96,13 +118,6 @@ function global:fexp {
 	}
 	if ($IsMacOS) {
 		$exe = "open"
-	}
-	if ($terminal) {
-		if ([System.IO.File]::Exists($path)) {
-			$path = Split-Path $path -Parent
-		}
-		Set-Location $path
-		return
 	}
 	Start-Process $exe -ArgumentList $path
 }
@@ -240,3 +255,4 @@ function global:filehashs {
 		Write-Host "$_`:`:$($hash.Hash)" -ForegroundColor Green
 	}
 }
+
