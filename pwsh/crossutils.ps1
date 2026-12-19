@@ -256,3 +256,22 @@ function global:filehashs {
 	}
 }
 
+function global:ensurepath {
+	param(
+		[string] $Path
+	)
+
+	if ([string]::IsNullOrWhiteSpace($Path)) { return }
+
+	$sep = if ($IsWindows) { ';' } else { ':' }
+	$cmp = if ($IsWindows) {
+		[System.StringComparison]::OrdinalIgnoreCase
+	}
+	else {
+		[System.StringComparison]::Ordinal
+	}
+	foreach ($entry in ($env:PATH -split [regex]::Escape($sep))) {
+		if ([string]::Equals($entry, $Path, $cmp)) { return }
+	}
+	$env:PATH = "$env:PATH$sep$Path"
+}

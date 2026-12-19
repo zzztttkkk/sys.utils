@@ -65,10 +65,14 @@ function script:ensure {
 
 enablereadline
 
-function script:reloadrc {
-	$rc = "$HOME/.pwshrc.ps1"
+function global:reloadrc {
+	param (
+		[switch] $force
+	)
+
+	$rc = "$HOME/.pwshrc.psm1"
 	if (Test-Path -Path $rc) {
-		. $rc
+		Import-Module $rc -Force:$force.IsPresent
 	}
 }
 
@@ -88,7 +92,7 @@ function editrc {
 		[switch] $code = $false
 	)
 	$epv = @{ code = $code }
-	& $(ep @epv) "$HOME/.pwshrc.ps1"
+	& $(ep @epv) "$HOME/.pwshrc.psm1"
 	if ($code) { return; }
 }
 
