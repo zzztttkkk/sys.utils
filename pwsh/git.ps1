@@ -51,19 +51,6 @@ function cz() {
 			$NtpServer,
 			$TotalTimeoutSec = 5
 		)
-
-		if ([string]::IsNullOrWhiteSpace($NtpServer)) {
-			$pool = @(
-				'time.windows.com', 'time-macos.apple.com',
-				'ntp.ntsc.ac.cn', 'ntp.aliyun.com',
-				'ntp.tencent.com', 'cn.pool.ntp.org'
-			)
-			$server = $pool | Get-Random -Count 1
-		}
-		else {
-			$server = $NtpServer
-		}
-
 		$ntpJob = {
 			param([string]$server)
 			$udpClient = $null
@@ -97,7 +84,7 @@ function cz() {
 			}
 		}
 
-		$job = Start-Job -ScriptBlock $ntpJob -ArgumentList $server
+		$job = Start-Job -ScriptBlock $ntpJob -ArgumentList $NtpServer
 		try {
 			Wait-Job -Job $job -Timeout $TotalTimeoutSec | Out-Null
 			if ($job.State -eq 'Completed') {
@@ -111,14 +98,19 @@ function cz() {
 			Remove-Job -Job $job -Force
 		}
 
-		if ($null -eq $tdiff) { $tdiff = 0 }
+		if ($null -eq $tdiff) { $tdiff = 10000 }
 		return [double]$tdiff
 	}
 
 	if (-not $offline) {
-		$tdiff = timediff
+		$ntpPool = @(
+			'time.windows.com', 'time-macos.apple.com', 'ntp.aliyun.com',
+			'ntp.tencent.com', 'cn.pool.ntp.org'
+		)
+		$server = $ntpPool | Get-Random -Count 1
+		$tdiff = timediff -NtpServer $server
 		if ($tdiff -ge 60) {
-			Write-Output "System Time Diff With Intnet Or Offline"
+			Write-Output "System Time Diff With Intnet Or Offline; $($server)"
 			return;
 		}
 	}
