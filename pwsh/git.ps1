@@ -35,12 +35,6 @@ function gs() {
 	git submodule foreach --recursive "git status"
 }
 
-function script:Clear-ConsoleInput {
-	while ([Console]::KeyAvailable) {
-		[Console]::ReadKey($true) | Out-Null
-	}
-}
-
 function cz() {
 	param (
 		[switch]$offline = $false
@@ -110,13 +104,13 @@ function cz() {
 		$server = $ntpPool | Get-Random -Count 1
 		$tdiff = timediff -NtpServer $server
 		if ($tdiff -ge 60) {
-			Write-Output "System Time Diff With Intnet Or Offline; $($server)"
+			Write-Output "System Time Diff With Internet Or Offline; $($server)"
 			return;
 		}
 	}
 
 	[string[]] $allctypes = @(
-		"🚧 WIP", "♿ Aiiy", "✨ Feat", "🎨 Style",
+		"🚧 WIP", "✨ Feat", "🎨 Style",
 		"🐛 Bugfix", "🛠 Refactor",
 		"📚 Doc", "🧪 Test", "🎉 Release", "🌐 I18n",
 		"⚡️ Perf", "🗑 Reverts", "🧹 Chore", "⚙️ Ci"
@@ -125,8 +119,6 @@ function cz() {
 	if ($null -eq $ctype) {
 		return
 	}
-
-	Clear-ConsoleInput
 
 	$scope = read-host -Prompt "Scope"
 	$scope = $scope.trim()
@@ -217,14 +209,8 @@ function grh() {
 
 function pulla() {
 	$branch = &git rev-parse --abbrev-ref HEAD
-	git pull origin $branch --allow-unrelated-histories
+	git pull origin $branch
 	git submodule foreach --recursive "pwsh -Command pulla"
-}
-
-function fa() {
-	git fetch --all
-	git submodule sync --recursive
-	git fetch --all --prune --recurse-submodules
 }
 
 function pushc() {
@@ -254,6 +240,9 @@ function mergefrom() {
 
 	if (confirm ">>>>>>>>>>>>>>>>> Merge from $target to $branch ? <<<<<<<<<<<<<<<<<<<<") {
 		git fetch origin $target
+		if ($LASTEXITCODE -ne 0) {
+			throw "fetch failed"
+		}
 		git merge origin/$target
 	}
 }
@@ -273,6 +262,7 @@ function glch() {
 
 function script:worktreeclean() {
 	$status = git status --porcelain
+	if ($LASTEXITCODE -ne 0) { return $false }
 	return [string]::IsNullOrWhiteSpace($status)
 }
 
@@ -282,7 +272,7 @@ function mktag() {
 	)
 
 	if ([string]::IsNullOrWhiteSpace($tag)) {
-		$tag = (gum input --placeholder="tag name").Trim()
+		$tag = "$(gum input --placeholder="tag name")".Trim()
 	}
 	if ([string]::IsNullOrWhiteSpace($tag)) {
 		Write-Output "empty tag name, canceled"
@@ -320,5 +310,8 @@ function deltag() {
 		return
 	}
 	git tag -d $tag
+	if ($LASTEXITCODE -ne 0) {
+		throw "tag failed"
+	}
 	git push origin --delete $tag
 }

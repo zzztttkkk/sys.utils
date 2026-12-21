@@ -10,7 +10,7 @@ function global:gouv() {
 	)
 
 	if ([string]::IsNullOrWhiteSpace($version)) {
-		$version = $(go env GOVERSION).Substring(2).Trim()
+		$version = "$(go env GOVERSION)".Substring(2).Trim()
 	}
 
 	$items = Get-ChildItem -Path $root -Recurse -File -Include @("go.mod", "go.work") -Depth $depth
@@ -31,11 +31,9 @@ function global:gouv() {
 		try {
 			if ($file.Name -eq "go.mod") {
 				go mod edit -go $version
-				git commit -m "update go version to $version"
 				Write-Output "update mod: $dir"
 				if ($sync) {
 					go mod tidy
-					git commit -m "tidy mod"
 					Write-Output "tidy mod: $dir"
 				}
 			}
