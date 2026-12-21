@@ -56,51 +56,48 @@ function cz() {
 			$pool = @(
 				'time.windows.com', 'time-macos.apple.com',
 				'ntp.ntsc.ac.cn', 'ntp.aliyun.com',
-				'ntp.tencent.com',
-				'cn.pool.ntp.org', 'time.cloudflare.com'
+				'ntp.tencent.com', 'cn.pool.ntp.org'
 			)
-			$candidates = $pool | Get-Random -Count 2
+			$server = $pool | Get-Random -Count 1
 		}
 		else {
-			$candidates = @($NtpServer)
+			$server = $NtpServer
 		}
 
 		$ntpJob = {
-			param([string[]]$servers)
-			foreach ($server in $servers) {
-				$udpClient = $null
-				try {
-					$ntpData = New-Object byte[] 48
-					$ntpData[0] = 0x1B
+			param([string]$server)
+			$udpClient = $null
+			try {
+				$ntpData = New-Object byte[] 48
+				$ntpData[0] = 0x1B
 
-					$udpClient = New-Object System.Net.Sockets.UdpClient($server, 123)
-					$udpClient.Client.ReceiveTimeout = 2000
+				$udpClient = New-Object System.Net.Sockets.UdpClient($server, 123)
+				$udpClient.Client.ReceiveTimeout = 2000
 
-					$startTime = Get-Date
-					$null = $udpClient.Send($ntpData, $ntpData.Length)
+				$startTime = Get-Date
+				$null = $udpClient.Send($ntpData, $ntpData.Length)
 
-					$remoteIpEndPoint = New-Object System.Net.IPEndPoint([System.Net.IPAddress]::Any, 0)
-					$receiveData = $udpClient.Receive([ref]$remoteIpEndPoint)
-					$endTime = Get-Date
+				$remoteIpEndPoint = New-Object System.Net.IPEndPoint([System.Net.IPAddress]::Any, 0)
+				$receiveData = $udpClient.Receive([ref]$remoteIpEndPoint)
+				$endTime = Get-Date
 
-					$intPart = [bitconverter]::ToUInt32($receiveData[43..40], 0)
-					$ntpDateTime = (New-Object DateTime(1900, 1, 1, 0, 0, 0, [DateTimeKind]::Utc)).AddSeconds($intPart)
+				$intPart = [bitconverter]::ToUInt32($receiveData[43..40], 0)
+				$ntpDateTime = (New-Object DateTime(1900, 1, 1, 0, 0, 0, [DateTimeKind]::Utc)).AddSeconds($intPart)
 
-					$localTimeUtc = $startTime.ToUniversalTime().AddTicks(($endTime.Ticks - $startTime.Ticks) / 2)
-					$diff = ($ntpDateTime - $localTimeUtc).TotalSeconds
+				$localTimeUtc = $startTime.ToUniversalTime().AddTicks(($endTime.Ticks - $startTime.Ticks) / 2)
+				$diff = ($ntpDateTime - $localTimeUtc).TotalSeconds
 
-					return [math]::Abs([math]::Round($diff, 4))
-				}
-				catch {
-				}
-				finally {
-					if ($null -ne $udpClient) { $udpClient.Close() }
-				}
+				return [math]::Abs([math]::Round($diff, 4))
 			}
-			return 10000
+			catch {
+				return 10000
+			}
+			finally {
+				if ($null -ne $udpClient) { $udpClient.Close() }
+			}
 		}
 
-		$job = Start-Job -ScriptBlock $ntpJob -ArgumentList (, $candidates)
+		$job = Start-Job -ScriptBlock $ntpJob -ArgumentList $server
 		try {
 			Wait-Job -Job $job -Timeout $TotalTimeoutSec | Out-Null
 			if ($job.State -eq 'Completed') {
