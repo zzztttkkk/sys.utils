@@ -115,7 +115,7 @@ function cclr() {
 	# fnm
 	& {
 		$c = $env:FNM_MULTISHELL_PATH
-		if (Test-Path $c) {
+		if ($c -and (Test-Path $c)) {
 			Write-Output ">>>>>>>>>>>> fnm <<<<<<<<<<<<<<<"
 			$p = Split-Path -Path $c -Parent
 			Get-ChildItem -Path $p -Directory | Remove-Item -Recurse -Force
