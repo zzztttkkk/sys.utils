@@ -98,7 +98,7 @@ function cz() {
 
 	if (-not $offline) {
 		$ntpPool = @(
-			'time.windows.com', 'time-macos.apple.com', 'ntp.aliyun.com',
+			'time-macos.apple.com', 'ntp.aliyun.com',
 			'ntp.tencent.com', 'cn.pool.ntp.org'
 		)
 		$server = $ntpPool | Get-Random -Count 1
