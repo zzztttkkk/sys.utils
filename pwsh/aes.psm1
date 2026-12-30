@@ -1,4 +1,4 @@
-$script:itertimes = 320000
+$itertimes = 320000
 
 function encrypt {
 	param (
@@ -39,6 +39,8 @@ function encrypt {
 	$ctxt = [Convert]::ToBase64String($resultBytes)
 	return "$salttxt`::$ctxt"
 }
+
+Export-ModuleMember -Function encrypt
 
 function decrypt {
 	param (
@@ -83,3 +85,5 @@ function decrypt {
 	$plainBytes = $decryptor.TransformFinalBlock($cipherBytes, 0, $cipherBytes.Length)
 	return [System.Text.Encoding]::UTF8.GetString($plainBytes)
 }
+
+Export-ModuleMember -Function decrypt

@@ -1,6 +1,8 @@
-Import-Module "$PSScriptRoot/config.psm1"
+$cfgmod = Import-Module $PSScriptRoot/config.psm1 -Global
 
-$Global:ProfileConfig.load()
+Write-Host $cfgmod.ExportedVariables.Count
+
+$ProfileConfig.load()
 
 $OutputEncoding = [System.Console]::OutputEncoding = [System.Console]::InputEncoding = [System.Text.Encoding]::UTF8
 $PSDefaultParameterValues['*:Encoding'] = 'utf8'
@@ -9,34 +11,36 @@ if (-not (Get-Command cls -ErrorAction Ignore)) {
 	Set-Alias cls Clear-Host
 }
 
-. $PSScriptRoot/crossutils.ps1
-. $PSScriptRoot/px.ps1
-. $PSScriptRoot/env.ps1
-. $PSScriptRoot/git.ps1
-. $PSScriptRoot/ssh.ps1
-. $PSScriptRoot/vscode.ps1
-. $PSScriptRoot/go.ps1
-. $PSScriptRoot/py.ps1
-. $PSScriptRoot/llm.ps1
-. $PSScriptRoot/s3.ps1
-. $PSScriptRoot/aes.ps1
-. $PSScriptRoot/http.ps1
-. $PSScriptRoot/pn.ps1
+Import-Module $PSScriptRoot/crossutils.psm1 -Global
+Import-Module $PSScriptRoot/px.psm1 -Global
+Import-Module $PSScriptRoot/env.psm1 -Global
+Import-Module $PSScriptRoot/git.psm1 -Global
+Import-Module $PSScriptRoot/ssh.psm1 -Global
+Import-Module $PSScriptRoot/vscode.psm1 -Global
+Import-Module $PSScriptRoot/go.psm1 -Global
+Import-Module $PSScriptRoot/py.psm1 -Global
+Import-Module $PSScriptRoot/llm.psm1 -Global
+Import-Module $PSScriptRoot/s3.psm1 -Global
+Import-Module $PSScriptRoot/aes.psm1 -Global
+Import-Module $PSScriptRoot/http.psm1 -Global
+Import-Module $PSScriptRoot/pn.psm1 -Global
+
+Write-Host "xxxxxxxxxxx"
 
 if ($IsWindows) {
-	. $PSScriptRoot/windows.ps1
+	Import-Module $PSScriptRoot/windows.psm1 -Global
 }
 if ($IsLinux) {
-	. $PSScriptRoot/linux.ps1
+	Import-Module $PSScriptRoot/linux.psm1 -Global
 }
 if ($IsMacOS) {
-	. $PSScriptRoot/mac.ps1
+	Import-Module $PSScriptRoot/mac.psm1 -Global
 }
 if (Get-Command docker -ErrorAction SilentlyContinue) {
-	. $PSScriptRoot/docker.ps1
+	Import-Module $PSScriptRoot/docker.psm1 -Global
 }
 
-function script:enablereadline {
+function enablereadline {
 	if (-not $Global:ProfileConfig.feats.readline) { return; }
 	if ($null -eq $Host.UI.RawUI) { return; }
 	if ($Host.UI.RawUI.WindowSize.Width -lt 50) { return; }
@@ -52,7 +56,7 @@ function script:enablereadline {
 	Set-PSReadLineKeyHandler -Key Tab -Function MenuComplete
 }
 
-function script:ensure {
+function ensure {
 	param (
 		[String] $name
 	)
@@ -65,7 +69,7 @@ function script:ensure {
 
 enablereadline
 
-function global:reloadrc {
+function reloadrc {
 	param (
 		[switch] $force
 	)
@@ -76,7 +80,9 @@ function global:reloadrc {
 	}
 }
 
-function script:ep {
+Export-ModuleMember -Function reloadrc
+
+function ep {
 	param (
 		[switch] $code = $false
 	)
@@ -96,6 +102,8 @@ function editrc {
 	if ($code) { return; }
 }
 
+Export-ModuleMember -Function editrc
+
 function editmycfg {
 	param (
 		[switch] $code = $false
@@ -105,5 +113,7 @@ function editmycfg {
 	if ($code) { return; }
 	$Global:ProfileConfig.load();
 }
+
+Export-ModuleMember -Function editmycfg
 
 reloadrc

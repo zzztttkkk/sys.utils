@@ -1,4 +1,4 @@
-function global:llmctx {
+function llmctx {
 	param (
 		[string] $root = ".",
 		[alias("g")]
@@ -50,9 +50,9 @@ function global:llmctx {
 	}
 	else {
 		$gcargs = @{
-			Path = $root
-			File = $true
-			Filter = $glob
+			Path    = $root
+			File    = $true
+			Filter  = $glob
 			Recurse = $recursive
 		}
 		$codes = @(Get-ChildItem @gcargs | Select-Object -ExpandProperty FullName)
@@ -84,12 +84,11 @@ function global:llmctx {
 
 	$result = $tmp -join "`n"
 	if ($output) { Write-Output $result }
-else { Set-Clipboard -Value $result }
+	else { Set-Clipboard -Value $result }
 
-if (!$quiet) {
-	Write-Host "Total size: $count chars; Estimated tokens: $([math]::Round($count / 3.5))" -ForegroundColor Cyan
+	if (!$quiet) {
+		Write-Host "Total size: $count chars; Estimated tokens: $([math]::Round($count / 3.5))" -ForegroundColor Cyan
+	}
 }
-}
-function global:dsh {
-	npx @deepseek-ai/dsh web
-}
+
+Export-ModuleMember -Function llmctx

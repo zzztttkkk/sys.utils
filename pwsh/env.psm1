@@ -34,6 +34,8 @@ function Read-Env {
 	}
 }
 
+Export-ModuleMember -Function Read-Env
+
 if ($null -eq $script:EnvStack) {
 	$script:EnvStack = [System.Collections.Generic.Stack[hashtable]]::new()
 }
@@ -52,6 +54,8 @@ function Push-Env {
 	Read-Env -path $path
 }
 
+Export-ModuleMember -Function Push-Env
+
 function Pop-Env {
 	if ($EnvStack.Count -eq 0) { return; }
 
@@ -69,6 +73,8 @@ function Pop-Env {
 	}
 }
 
+Export-ModuleMember -Function Pop-Env
+
 function envscope {
 	param (
 		[Parameter(Position = 0, Mandatory = $true)]
@@ -85,3 +91,5 @@ function envscope {
 		Pop-Env
 	}
 }
+
+Export-ModuleMember -Function envscope

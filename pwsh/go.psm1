@@ -1,4 +1,4 @@
-function global:gouv() {
+function gouv() {
 	param(
 		[string]$root = $PWD,
 		[Alias("v")]
@@ -59,3 +59,6 @@ function global:gouv() {
 
 	Write-Output "done"
 }
+
+Export-ModuleMember -Function gouv
+

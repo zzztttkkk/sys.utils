@@ -1,4 +1,4 @@
-function global:px {
+function px {
 	param(
 		[string]$_px_cmd_name,
 
@@ -29,7 +29,9 @@ function global:px {
 	}
 }
 
-function script:find_px_dir {
+Export-ModuleMember -Function px
+
+function find_px_dir {
 	param(
 		[string]$dir
 	)
@@ -51,7 +53,7 @@ function script:find_px_dir {
 	return (find_px_dir -dir $parent)
 }
 
-function script:list_all_commands {
+function list_all_commands {
 	param (
 		[string]$px_dir
 	)
@@ -63,7 +65,7 @@ function script:list_all_commands {
 	}
 }
 
-function script:args_to_string {
+function args_to_string {
 	param (
 		[object[]]$argvs
 	)
@@ -83,7 +85,7 @@ function script:args_to_string {
 	return $result -join " "
 }
 
-function script:run_command {
+function run_command {
 	param (
 		[string]$px_dir,
 		[string]$file,
@@ -125,3 +127,4 @@ Register-ArgumentCompleter -CommandName px -ParameterName _px_cmd_name -ScriptBl
 	catch {
 	}
 }
+

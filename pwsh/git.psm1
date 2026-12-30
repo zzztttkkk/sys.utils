@@ -30,10 +30,14 @@ function gitswitchauth() {
 	}
 }
 
+Export-ModuleMember -Function gitswitchauth
+
 function gs() {
 	git status
 	git submodule foreach --recursive "git status"
 }
+
+Export-ModuleMember -Function gs
 
 function cz() {
 	param (
@@ -167,7 +171,9 @@ function cz() {
 	}
 }
 
-function script:difflines {
+Export-ModuleMember -Function cz
+
+function difflines {
 	$out = git diff HEAD --numstat 2>$null
 	if ($LASTEXITCODE -ne 0) {
 		throw "git diff failed"
@@ -207,17 +213,23 @@ function grh() {
 	git reset --hard
 }
 
+Export-ModuleMember -Function grh
+
 function pulla() {
 	$branch = &git rev-parse --abbrev-ref HEAD
 	git pull origin $branch
 	git submodule foreach --recursive "pwsh -Command pulla"
 }
 
+Export-ModuleMember -Function pulla
+
 function pushc() {
 	$branch = &git rev-parse --abbrev-ref HEAD
 	git push origin $branch
 	glch
 }
+
+Export-ModuleMember -Function pushc
 
 function mergefrom() {
 	param (
@@ -247,6 +259,8 @@ function mergefrom() {
 	}
 }
 
+Export-ModuleMember -Function mergefrom
+
 # git last commit hash
 function glch() {
 	param (
@@ -260,7 +274,9 @@ function glch() {
 	}
 }
 
-function script:worktreeclean() {
+Export-ModuleMember -Function glch
+
+function worktreeclean() {
 	$status = git status --porcelain
 	if ($LASTEXITCODE -ne 0) { return $false }
 	return [string]::IsNullOrWhiteSpace($status)
@@ -298,6 +314,8 @@ function mktag() {
 	git push origin $tag
 }
 
+Export-ModuleMember -Function mktag
+
 function deltag() {
 	param (
 		[string] $tag
@@ -315,3 +333,6 @@ function deltag() {
 	}
 	git push origin --delete $tag
 }
+
+Export-ModuleMember -Function deltag
+

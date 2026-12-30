@@ -1,19 +1,23 @@
-function global:useproxy() {
-	$proxy = $Global:ProfileConfig.proxy
+function useproxy() {
+	$proxy = $ProfileConfig.proxy
 	$env:http_proxy = $proxy
 	$env:https_proxy = $proxy
 	$env:HTTP_PROXY = $proxy
 	$env:HTTPS_PROXY = $proxy
 }
 
-function global:unsetproxy() {
+Export-ModuleMember -Function useproxy
+
+function unsetproxy() {
 	$env:http_proxy = $null
 	$env:https_proxy = $null
 	$env:HTTP_PROXY = $null
 	$env:HTTPS_PROXY = $null
 }
 
-function global:loop() {
+Export-ModuleMember -Function unsetproxy
+
+function loop() {
 	param (
 		[Parameter(Mandatory = $true)]
 		[scriptblock] $cmd,
@@ -29,7 +33,9 @@ function global:loop() {
 	}
 }
 
-function global:urandom() {
+Export-ModuleMember -Function loop
+
+function urandom() {
 	param (
 		[Int] $length = 16
 	)
@@ -43,7 +49,9 @@ function global:urandom() {
 	return $result.ToString()
 }
 
-function global:uuid() {
+Export-ModuleMember -Function urandom
+
+function uuid() {
 	param (
 		[switch] $random
 	)
@@ -51,7 +59,9 @@ function global:uuid() {
 	return [guid]::CreateVersion7().ToString()
 }
 
-function global:confirm() {
+Export-ModuleMember -Function uuid
+
+function confirm() {
 	param (
 		[string] $msg = "Are you sure?",
 		[string] $default = "Yes"
@@ -63,7 +73,9 @@ function global:confirm() {
 	return $false
 }
 
-function global:fexp {
+Export-ModuleMember -Function confirm
+
+function fexp {
 	param (
 		[string]$target = ".",
 		[alias("q")]
@@ -75,7 +87,7 @@ function global:fexp {
 	)
 	if ($target -eq ".") {
 		if ($quick) {
-			$marks = $Global:ProfileConfig.fexp.marks
+			$marks = $ProfileConfig.fexp.marks
 			if ($null -eq $marks) {
 				Write-Host "empty marks" -ForegroundColor Yellow
 				return;
@@ -122,7 +134,9 @@ function global:fexp {
 	Start-Process $exe -ArgumentList $path
 }
 
-function global:z {
+Export-ModuleMember -Function fexp
+
+function z {
 	param (
 		[Alias("t")]
 		[string] $test = ".z.json",
@@ -181,8 +195,10 @@ function global:z {
 	return
 }
 
+Export-ModuleMember -Function z
+
 # filter kill
-function global:fq() {
+function fq() {
 	param (
 		[String[]] $vals,
 		[String] $op = "eq"
@@ -221,7 +237,9 @@ function global:fq() {
 	}
 }
 
-function global:iselevated {
+Export-ModuleMember -Function fq
+
+function iselevated {
 	if ($IsWindows) {
 		return [Security.Principal.WindowsPrincipal]::new(
 			[Security.Principal.WindowsIdentity]::GetCurrent()
@@ -232,8 +250,10 @@ function global:iselevated {
 	return (id -u) -eq 0
 }
 
-function global:edithosts {
-	$editor = $global:ProfileConfig.editor
+Export-ModuleMember -Function iselevated
+
+function edithosts {
+	$editor = $ProfileConfig.editor
 	if ($IsWindows) {
 		$cmd = "$editor $env:windir\System32\drivers\etc\hosts"
 		sudo pwsh -c $cmd
@@ -242,7 +262,9 @@ function global:edithosts {
 	& sudo $editor /etc/hosts
 }
 
-function global:filehashs {
+Export-ModuleMember -Function edithosts
+
+function filehashs {
 	param (
 		[string] $wd = ".",
 		[string] $match = "*.*"
@@ -255,6 +277,8 @@ function global:filehashs {
 		Write-Host "$_`:`:$($hash.Hash)" -ForegroundColor Green
 	}
 }
+
+Export-ModuleMember -Function filehashs
 
 function global:ensurepath {
 	param(
@@ -275,3 +299,5 @@ function global:ensurepath {
 	}
 	$env:PATH = "$env:PATH$sep$Path"
 }
+
+Export-ModuleMember -Function ensurepath

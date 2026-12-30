@@ -12,6 +12,8 @@ function dkps {
 	}
 }
 
+Export-ModuleMember -Function dkps
+
 function dkl {
 	param (
 		[string] $container,
@@ -40,3 +42,6 @@ function dkl {
 		docker logs $container --tail $tail
 	}
 }
+
+Export-ModuleMember -Function dkl
+

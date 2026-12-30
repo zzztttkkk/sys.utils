@@ -1,4 +1,4 @@
-function global:py {
+function py {
 	param (
 		[Parameter(ValueFromRemainingArguments = $true)]
 		[string[]] $remains = @()
@@ -6,7 +6,9 @@ function global:py {
 	uv run python @remains
 }
 
-function global:pv {
+Export-ModuleMember -Function py
+
+function pv {
 	$candidates = @(
 		"./.venv/Scripts/activate.ps1",
 		"./.venv/bin/activate.ps1"
@@ -19,3 +21,5 @@ function global:pv {
 	}
 	Write-Host "no .venv found in $((Get-Location).Path)" -ForegroundColor Yellow
 }
+
+Export-ModuleMember -Function pv

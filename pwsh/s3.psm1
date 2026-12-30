@@ -1,4 +1,4 @@
-function global:s3 {
+function s3 {
 	param(
 		[Alias("b")]
 		[string]$bucket = "",
@@ -95,3 +95,5 @@ function global:s3 {
 		mc alias rm this
 	}
 }
+
+Export-ModuleMember -Function s3

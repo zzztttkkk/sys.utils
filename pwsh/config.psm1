@@ -193,6 +193,6 @@ class _ProfileConfig {
 	}
 }
 
-$Global:ProfileConfig = [_ProfileConfig]::new();
+$ProfileConfig = [_ProfileConfig]::new();
 
-Export-ModuleMember -Variable ProfileConfig
+Export-ModuleMember -Variable $ProfileConfig

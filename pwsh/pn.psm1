@@ -1,4 +1,4 @@
-function script:gen {
+function gen {
 	param(
 		[int32] $size = 4
 	)
@@ -40,7 +40,7 @@ function script:gen {
 	return $result
 }
 
-function global:pn {
+function pn {
 	param(
 		[int32] $size = 4
 	)
@@ -64,3 +64,5 @@ function global:pn {
 		}
 	}
 }
+
+Export-ModuleMember -Function pn

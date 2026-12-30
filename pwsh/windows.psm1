@@ -21,6 +21,8 @@ function rdps {
 	mstsc.exe $path /w:1920 /h:1080
 }
 
+Export-ModuleMember -Function rdps
+
 function nc() {
 	param(
 		[string] $_host,
@@ -43,9 +45,13 @@ function nc() {
 	return $ok
 }
 
+Export-ModuleMember -Function nc
+
 function tcpports() {
 	netstat -ano -p TCP | grep LISTENING
 }
+
+Export-ModuleMember -Function tcpports
 
 function netreset() {
 	$tasks = {
@@ -57,6 +63,8 @@ function netreset() {
 	}
 	sudo pwsh $tasks
 }
+
+Export-ModuleMember -Function netreset
 
 function hvrun {
 	param (
@@ -79,6 +87,8 @@ function hvrun {
 		}
 	} -args @{ c = $connect }
 }
+
+Export-ModuleMember -Function hvrun
 
 function cclr() {
 	# node
@@ -123,6 +133,8 @@ function cclr() {
 	}
 }
 
+Export-ModuleMember -Function cclr
+
 function global:wtc {
 	param(
 		[string] $dir
@@ -132,6 +144,8 @@ function global:wtc {
 	}
 	wt -d $dir
 }
+
+Export-ModuleMember -Function wtc
 
 function global:dfe {
 	param(
@@ -147,3 +161,5 @@ function global:dfe {
 		Add-MpPreference -ExclusionPath @($fps)
 	} -args $fps
 }
+
+Export-ModuleMember -Function dfe

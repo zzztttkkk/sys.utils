@@ -1,4 +1,4 @@
-function global:http {
+function http {
 	param (
 		[string]$url = $null,
 
@@ -181,10 +181,10 @@ function global:http {
 
 	# Request options
 	$params = @{
-		Uri = $url
-		Method = $method
-		Headers = $headersParams
-		ErrorAction = "Stop"
+		Uri                     = $url
+		Method                  = $method
+		Headers                 = $headersParams
+		ErrorAction             = "Stop"
 		OperationTimeoutSeconds = $timeout
 	}
 
@@ -267,3 +267,5 @@ function global:http {
 		}
 	}
 }
+
+Export-ModuleMember -Function http

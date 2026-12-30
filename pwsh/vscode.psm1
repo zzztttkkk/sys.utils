@@ -1,4 +1,4 @@
-function script:list {
+function list {
 	param (
 		[string] $p
 	)
@@ -6,7 +6,7 @@ function script:list {
 	return $items
 }
 
-function script:choose() {
+function choose() {
 	param (
 		[String] $root
 	)
@@ -85,6 +85,10 @@ function vsc() {
 	choose $root
 }
 
+Export-ModuleMember -Function vsc
+
 function vscw {
 	vsc -w
 }
+
+Export-ModuleMember -Function vscw

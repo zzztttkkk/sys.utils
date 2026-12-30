@@ -1,18 +1,18 @@
 Import-Module "$PSScriptRoot/config.psm1"
 
-function script:pickname() {
+function pickname() {
 	param (
 		[String] $name
 	)
 	if ([string]::IsNullOrEmpty($name)) {
-		$keys = $global:ProfileConfig.ssh.auths.Keys
+		$keys = $ProfileConfig.ssh.auths.Keys
 		$name = gum filter $keys
 	}
 	return $name
 }
 
 # ssh connect
-function global:sshc {
+function sshc {
 	param (
 		[String] $name,
 		[Parameter(ValueFromRemainingArguments = $true)]
@@ -21,12 +21,12 @@ function global:sshc {
 	$name = pickname $name
 	if ([string]::IsNullOrEmpty($name)) { return; }
 
-	$port = $global:ProfileConfig.ssh.ports[$name]
+	$port = $ProfileConfig.ssh.ports[$name]
 	if (-not $port) {
 		$port = 22
 	}
 
-	$auth = $global:ProfileConfig.ssh.auths[$name]
+	$auth = $ProfileConfig.ssh.auths[$name]
 	if (-not $auth) {
 		Write-Output "empty auth for $name"
 		return
@@ -35,18 +35,20 @@ function global:sshc {
 	ssh $auth -p $port $remains
 }
 
+Export-ModuleMember -Function sshc
+
 # ssh upload
-function global:sshup([String] $name, [String] $local, [String] $remote) {
+function sshup([String] $name, [String] $local, [String] $remote) {
 	$name = pickname $name
 	if ([string]::IsNullOrEmpty($name)) { return; }
 
-	$temp = $global:ProfileConfig.ssh.auths[$name]
+	$temp = $ProfileConfig.ssh.auths[$name]
 	if (-not $temp) {
 		Write-Output "empty auth for $name"
 		return
 	}
 
-	$port = $global:ProfileConfig.ssh.ports[$name]
+	$port = $ProfileConfig.ssh.ports[$name]
 	if (-not $port) {
 		$port = 22
 	}
@@ -67,14 +69,16 @@ function global:sshup([String] $name, [String] $local, [String] $remote) {
 	}
 }
 
+Export-ModuleMember -Function sshup
+
 # ssh download
-function script:_sshdown([String] $name, [String] $remote, [String] $local) {
-	$temp = $global:ProfileConfig.ssh.auths[$name]
+function _sshdown([String] $name, [String] $remote, [String] $local) {
+	$temp = $ProfileConfig.ssh.auths[$name]
 	if (!$temp) {
 		throw "empty auth for $name"
 	}
 
-	$port = $global:ProfileConfig.ssh.ports[$name]
+	$port = $ProfileConfig.ssh.ports[$name]
 	if (-not $port) {
 		$port = 22
 	}
@@ -90,7 +94,7 @@ function script:_sshdown([String] $name, [String] $remote, [String] $local) {
 	return $local
 }
 
-function global:sshdown {
+function sshdown {
 	param (
 		[String] $name,
 		[String] $remote,
@@ -103,7 +107,9 @@ function global:sshdown {
 	Write-Output "Local: $local"
 }
 
-function global:sshcat {
+Export-ModuleMember -Function sshdown
+
+function sshcat {
 	param (
 		[String] $name,
 		[String] $remote
@@ -116,7 +122,9 @@ function global:sshcat {
 	Remove-Item $local
 }
 
-function script:clipr {
+Export-ModuleMember -Function sshcat
+
+function clipr {
 	$content = ""
 	if ($IsWindows) {
 		$content = Get-Clipboard -Raw
@@ -130,7 +138,7 @@ function script:clipr {
 	return $content
 }
 
-function script:clipw($content) {
+function clipw($content) {
 	if ($IsWindows) {
 		Set-Clipboard $content
 		return
@@ -145,7 +153,7 @@ function script:clipw($content) {
 	}
 }
 
-function global:sclipw {
+function sclipw {
 	param (
 		[String] $name
 	)
@@ -158,7 +166,9 @@ function global:sclipw {
 	sshc $name "echo '$content' > ~/.sshclipboard.temp"
 }
 
-function global:sclipr {
+Export-ModuleMember -Function sclipw
+
+function sclipr {
 	param (
 		[String] $name
 	)
@@ -183,3 +193,5 @@ function global:sclipr {
 	$content = [System.Text.Encoding]::UTF8.GetString($bytes)
 	clipw $content
 }
+
+Export-ModuleMember -Function sclipr
