@@ -102,8 +102,9 @@ function cz() {
 
 	if (-not $offline) {
 		$ntpPool = @(
-			'time-macos.apple.com', 'ntp.aliyun.com',
-			'ntp.tencent.com', 'cn.pool.ntp.org'
+			'time-macos.apple.com',
+			'ntp.aliyun.com',
+			'ntp.tencent.com'
 		)
 		$server = $ntpPool | Get-Random -Count 1
 		$tdiff = timediff -NtpServer $server

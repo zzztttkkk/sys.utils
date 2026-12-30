@@ -1,8 +1,4 @@
-$cfgmod = Import-Module $PSScriptRoot/config.psm1 -Global
-
-Write-Host $cfgmod.ExportedVariables.Count
-
-$ProfileConfig.load()
+Import-Module $PSScriptRoot/config.psm1 -Global
 
 $OutputEncoding = [System.Console]::OutputEncoding = [System.Console]::InputEncoding = [System.Text.Encoding]::UTF8
 $PSDefaultParameterValues['*:Encoding'] = 'utf8'
@@ -24,8 +20,6 @@ Import-Module $PSScriptRoot/s3.psm1 -Global
 Import-Module $PSScriptRoot/aes.psm1 -Global
 Import-Module $PSScriptRoot/http.psm1 -Global
 Import-Module $PSScriptRoot/pn.psm1 -Global
-
-Write-Host "xxxxxxxxxxx"
 
 if ($IsWindows) {
 	Import-Module $PSScriptRoot/windows.psm1 -Global

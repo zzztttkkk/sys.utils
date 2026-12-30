@@ -194,5 +194,6 @@ class _ProfileConfig {
 }
 
 $ProfileConfig = [_ProfileConfig]::new();
+$ProfileConfig.load()
 
-Export-ModuleMember -Variable $ProfileConfig
+Export-ModuleMember -Variable ProfileConfig
