@@ -280,7 +280,7 @@ function filehashs {
 
 Export-ModuleMember -Function filehashs
 
-function global:ensurepath {
+function ensurepath {
 	param(
 		[string] $Path
 	)

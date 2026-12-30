@@ -1,3 +1,5 @@
+# TODO use ini
+
 $script:_props = @(
 	'proxy', 'editor', 'vscroot', 'vscwroot',
 	'fexp', 'git', 'ssh', 's3', 'feats'

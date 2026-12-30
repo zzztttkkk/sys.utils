@@ -2,6 +2,8 @@ Set-Alias which Get-Command
 Set-Alias grep Select-String
 Set-Alias ll ls
 
+Export-ModuleMember -Alias which, grep, ll
+
 function rdps {
 	$names = Get-ChildItem -Path ~/Documents/ -Filter "*.rdp" | Select-Object -ExpandProperty Name
 	if ($names.Count -eq 0) {

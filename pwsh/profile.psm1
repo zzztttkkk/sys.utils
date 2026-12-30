@@ -20,6 +20,7 @@ Import-Module $PSScriptRoot/s3.psm1 -Global
 Import-Module $PSScriptRoot/aes.psm1 -Global
 Import-Module $PSScriptRoot/http.psm1 -Global
 Import-Module $PSScriptRoot/pn.psm1 -Global
+Import-Module $PSScriptRoot/ini.psm1 -Global
 
 if ($IsWindows) {
 	Import-Module $PSScriptRoot/windows.psm1 -Global

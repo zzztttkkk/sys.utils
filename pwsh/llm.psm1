@@ -10,7 +10,8 @@ function llmctx {
 		[alias("q")]
 		[switch] $quiet = $false,
 		[alias("r")]
-		[switch] $recursive = $false
+		[switch] $recursive = $false,
+		[switch] $nogit = $false
 	)
 	if ($output) {
 		$quiet = $true
@@ -19,9 +20,14 @@ function llmctx {
 	$exclude += "*_string.go"
 
 	$ingit = $true;
-	git rev-parse --is-inside-work-tree 2>&1 | Out-Null
-	if ($LASTEXITCODE -ne 0) {
+	if ($nogit) {
 		$ingit = $false;
+	}
+	else {
+		git rev-parse --is-inside-work-tree 2>&1 | Out-Null
+		if ($LASTEXITCODE -ne 0) {
+			$ingit = $false;
+		}
 	}
 
 	$root = [IO.Path]::GetFullPath((Resolve-Path $root).Path).TrimEnd([IO.Path]::DirectorySeparatorChar)

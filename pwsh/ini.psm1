@@ -250,6 +250,7 @@ function ConvertFrom-Ini {
         }
         _insert -dest $doc -scope $scope -kind $kind -key $key -val $val
     }
+    if ($null -ne $multilinetemp) { throw "unterminated multiline string for key '$key'" }
     return $doc
 }
 

@@ -1,9 +1,10 @@
 Import-Module $PSScriptRoot/crossutils.psm1
 
-ensureenv "$HOME/.local/bin"
-ensureenv "$HOME/.bin"
+ensurepath "$HOME/.local/bin"
+ensurepath "$HOME/.bin"
 
 Set-Alias -Name ls -Value Get-ChildItem
+Export-ModuleMember -Alias ls
 
 function ll {
 	Get-ChildItem -Force
