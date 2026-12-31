@@ -100,6 +100,10 @@ function cz() {
 		return [double]$tdiff
 	}
 
+	if (-not $Global:ProfileConfig.feats.gitcommitchecktime) {
+		$offline = $true
+	}
+
 	if (-not $offline) {
 		$ntpPool = @(
 			'time-macos.apple.com',
